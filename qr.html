@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手机扫码体验 · 拯救废片</title>
+<meta name="theme-color" content="#0d0e11">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .qr-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
+  .qr-box { background: #fff; padding: 18px; border-radius: 16px; box-shadow: var(--shadow); width: min(320px, 80vw); }
+  .qr-box img { width: 100%; display: block; }
+  .qr-url { font-family: var(--mono); font-size: 13px; color: var(--accent-strong); word-break: break-all; margin-top: 18px; }
+  .qr-tip { color: var(--text-dim); font-size: 13px; margin-top: 8px; }
+  .btn { margin-top: 22px; }
+</style>
+</head>
+<body>
+<main class="qr-page">
+  <p class="kicker">Mobile Preview · 手机端体验</p>
+  <h1 style="font-size: 26px">用手机扫一扫，直接打开</h1>
+  <div class="qr-box">
+    <img src="assets/qr-tunnel.png" alt="扫码打开拯救废片">
+  </div>
+  <div class="qr-url" id="qrUrl">加载中…</div>
+  <div class="qr-tip">建议：打开后点浏览器菜单 → 「添加到主屏幕」，全屏像原生 App。</div>
+  <a class="btn btn-ghost" id="copyBtn">复制网址</a>
+  <p class="qr-tip" style="margin-top:26px; max-width:520px">当前是<b>临时地址</b>（本机关闭后失效）。正式域名（Render 部署完成后为 <code class="inline">rescue-bad-photo.onrender.com</code>）会固定不变，也可绑定你自己的域名。</p>
+</main>
+<script src="js/common.js"></script>
+<script>
+  var url = "https://health-files-perform-proportion.trycloudflare.com";
+  document.getElementById("qrUrl").textContent = url;
+  document.getElementById("copyBtn").addEventListener("click", function () { copyText(url, "网址"); });
+</script>
+</body>
+</html>

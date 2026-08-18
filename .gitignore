@@ -5,3 +5,5 @@ test/.chrome-profile/
 test/*.png
 .DS_Store
 *.log
+test/shots/
+test/*.png

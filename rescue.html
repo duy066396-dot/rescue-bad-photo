@@ -97,11 +97,27 @@
     <div id="resultsPane" style="display:none">
       <h2 style="margin-top:0; font-size:22px">🎉 拯救完成！<span class="muted small" id="resMeta"></span></h2>
 
-      <div class="results-grid" id="resultsGrid"></div>
-
-      <div id="posterBar" style="display:none; margin-top:18px">
-        <button class="btn btn-primary btn-block" id="btnPoster" style="min-height:54px; font-size:16px">📤 生成分享海报（发朋友圈 / 小红书）</button>
+      <!-- 对比主舞台：废片 vs 大片 -->
+      <div id="stage" class="stage" style="display:none">
+        <div class="ba-wrap stage-compare" style="aspect-ratio: 4/3">
+          <img class="ba-img ba-before st-before" alt="原图">
+          <img class="ba-img ba-after st-after" alt="成片">
+          <div class="ba-tag before">废片</div>
+          <div class="ba-tag after">大片</div>
+          <div class="ba-handle"></div>
+        </div>
+        <div class="stage-tabs"></div>
+        <div class="stage-actions">
+          <button class="btn btn-primary btn-sm" data-act="download">💾 下载当前版</button>
+          <button class="btn btn-ghost btn-sm" data-act="poster">📤 分享海报</button>
+          <button class="btn btn-ghost btn-sm" data-act="xhs">📕 小红书文案</button>
+          <button class="btn btn-ghost btn-sm" data-act="pyq">💬 朋友圈文案</button>
+        </div>
       </div>
+
+      <button id="btnAiUpgrade" class="btn btn-primary btn-block" style="display:none; margin-top:18px; min-height:54px; font-size:16px">🚀 一键升级 AI 大片版</button>
+
+      <div class="results-grid" id="resultsGrid"></div>
 
       <div class="note-panel" id="notePanel">
         <h3>交付说明</h3>

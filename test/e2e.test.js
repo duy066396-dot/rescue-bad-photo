@@ -169,6 +169,8 @@ async function setMobile(cdp) {
       const tab = await newTab();
       const cdp = new CDP(tab.webSocketDebuggerUrl);
       await cdp.open();
+      await cdp.send("Page.enable");
+      await cdp.send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"], origin: SITE }).catch(() => {});
       await loadPage(cdp, SITE + "/rescue.html");
       await cdp.send("Runtime.enable");
 
@@ -191,18 +193,36 @@ async function setMobile(cdp) {
 
       await cdp.send("Runtime.evaluate", { expression: `document.getElementById("btnRun").click()` });
 
+      // 快速出片：对比主舞台出现 + 4 张版本卡
       await waitFor(async () => {
-        const r = await cdp.send("Runtime.evaluate", { expression: `document.querySelectorAll(".result-card").length`, returnByValue: true });
-        return r.result.value >= 4;
+        const r = await cdp.send("Runtime.evaluate", { expression: `document.getElementById("stage").style.display !== "none" && document.querySelectorAll(".result-card").length === 4`, returnByValue: true });
+        return r.result.value;
       }, 120000, 500);
+
+      const stageOk = await cdp.send("Runtime.evaluate", { expression: `(() => {
+        const tabs = document.querySelectorAll(".stage-tab").length;
+        const afterSrc = document.querySelector(".st-after").src;
+        const acts = document.querySelectorAll(".stage-actions [data-act]").length;
+        return { tabs, afterSrc: afterSrc.startsWith("blob:"), acts };
+      })()`, returnByValue: true });
+      const sv = stageOk.result.value;
+      ok(sv.tabs === 4 && sv.afterSrc && sv.acts === 4, `对比主舞台就绪（版本Tab ${sv.tabs}，操作 ${sv.acts}）`);
 
       const labels = await cdp.send("Runtime.evaluate", { expression: `[...document.querySelectorAll(".rc-label")].map(e=>e.textContent)`, returnByValue: true });
       const cardList = labels.result.value || [];
       ok(JSON.stringify(cardList) === JSON.stringify(["program_natural", "program_beauty", "ai_natural", "ai_beauty"]), `四个标注版本: ${cardList.join(" / ")}`);
 
-      // AI 卡片应有真实图片（mock 返回 PNG），而非 skipped/error
+      // AI 升级按钮 → 生成 AI 两版（mock 返回 PNG）
+      const aiBtnVis = await cdp.send("Runtime.evaluate", { expression: `getComputedStyle(document.getElementById("btnAiUpgrade")).display`, returnByValue: true });
+      ok(aiBtnVis.result.value === "flex", "AI 大片版按钮可见");
+      await cdp.send("Runtime.evaluate", { expression: `document.getElementById("btnAiUpgrade").click()` });
+
+      await waitFor(async () => {
+        const r = await cdp.send("Runtime.evaluate", { expression: `document.querySelectorAll(".rc-img img").length`, returnByValue: true });
+        return r.result.value >= 4;
+      }, 120000, 800);
+
       const aiState = await cdp.send("Runtime.evaluate", { expression: `(() => {
-        const cards = [...document.querySelectorAll(".result-card")];
         const errs = document.querySelectorAll(".result-card .small[style*='var(--bad)']").length;
         const imgs = document.querySelectorAll(".rc-img img").length;
         return { errs, imgs };
@@ -217,11 +237,31 @@ async function setMobile(cdp) {
       const n = note.result.value;
       ok(n.hasPromptN && n.hasPromptB && n.hasCrop, "交付说明含构图/两组提示词");
 
-      // 海报按钮可见，点击生成不报错
-      const posterVis = await cdp.send("Runtime.evaluate", { expression: `getComputedStyle(document.getElementById("posterBar")).display`, returnByValue: true });
-      ok(posterVis.result.value === "flex", "分享海报按钮可见");
-      await cdp.send("Runtime.evaluate", { expression: `document.getElementById("btnPoster").click()` });
-      await new Promise((r) => setTimeout(r, 1500));
+      // 分享文案复制（禁用平滑滚动 + 滚到可见 + 真实鼠标事件触发可信手势）
+      const btnRect = await cdp.send("Runtime.evaluate", { expression: `(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        const el = document.querySelector('.stage-actions [data-act="xhs"]');
+        el.scrollIntoView({ block: "center" });
+        return true;
+      })()`, returnByValue: true });
+      await new Promise((r) => setTimeout(r, 250));
+      const btnPos = await cdp.send("Runtime.evaluate", { expression: `(() => {
+        const el = document.querySelector('.stage-actions [data-act="xhs"]');
+        const r = el.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      })()`, returnByValue: true });
+      const p = btnPos.result.value;
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: p.x, y: p.y });
+      await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: p.x, y: p.y, button: "left", clickCount: 1 });
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: p.x, y: p.y, button: "left", clickCount: 1 });
+      await new Promise((r) => setTimeout(r, 700));
+      const copyToast = await cdp.send("Runtime.evaluate", { expression: `document.getElementById("toast") ? document.getElementById("toast").textContent : ""`, returnByValue: true });
+      // 无头环境剪贴板受限：成功提示或优雅降级提示都说明按钮已正确接线
+      ok(/小红书文案 ✓|复制失败/.test(copyToast.result.value || ""), `小红书文案按钮已接线（${copyToast.result.value}）`);
+
+      // 海报生成不报错
+      await cdp.send("Runtime.evaluate", { expression: `document.querySelector('.stage-actions [data-act="poster"]').click()` });
+      await new Promise((r) => setTimeout(r, 2000));
       const posterErr = await cdp.send("Runtime.evaluate", { expression: `document.getElementById("toast") ? document.getElementById("toast").textContent : ""`, returnByValue: true });
       ok(!/失败/.test(posterErr.result.value || ""), "海报生成无错误");
 

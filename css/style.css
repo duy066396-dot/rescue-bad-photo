@@ -790,3 +790,53 @@ code.inline {
   border: 1px solid var(--line-strong);
 }
 .ba-mini .bm-item:nth-child(2) .bm-tag { color: #fff; background: var(--accent); border-color: var(--accent); }
+
+/* ---------- 对比主舞台 ---------- */
+.stage { margin-bottom: 8px; }
+.stage-compare { border-radius: var(--radius); border-width: 2px; box-shadow: var(--shadow); }
+
+.stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 640px) { .stage-tabs { gap: 6px; } }
+
+.stage-tab {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  font-family: var(--sans);
+  touch-action: manipulation;
+}
+.stage-tab .st-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--bg-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.stage-tab .st-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.stage-tab .st-name { font-size: 11.5px; font-weight: 800; color: var(--text-dim); }
+.stage-tab.active { border-color: var(--accent); box-shadow: 0 6px 16px rgba(255, 66, 54, 0.22); }
+.stage-tab.active .st-name { color: var(--accent); }
+
+.stage-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.stage-actions .btn { flex: 1 1 auto; justify-content: center; }
+@media (max-width: 640px) { .stage-actions .btn { flex: 1 1 45%; } }
+
+.result-card { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.result-card:hover { transform: translateY(-2px); }
+.result-card.active { border-color: var(--accent); box-shadow: 0 8px 22px rgba(255, 66, 54, 0.22); }
+.result-card.active .rc-head { background: linear-gradient(135deg, #fff5f1, #ffe9d8); }

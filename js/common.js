@@ -63,14 +63,22 @@ async function copyText(text, label) {
   try {
     await navigator.clipboard.writeText(text);
     toast((label || "已复制") + " ✓");
+    return true;
   } catch (e) {
+    // 回退：隐藏 textarea + execCommand
     const ta = document.createElement("textarea");
     ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); toast((label || "已复制") + " ✓"); }
-    catch (err) { toast("复制失败，请手动复制"); }
+    let ok2 = false;
+    try { ok2 = document.execCommand("copy"); } catch (err) { ok2 = false; }
     ta.remove();
+    if (ok2) { toast((label || "已复制") + " ✓"); return true; }
+    toast("复制失败，请长按手动复制");
+    return false;
   }
 }
 

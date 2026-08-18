@@ -443,6 +443,86 @@ const Engine = (() => {
     return d;
   }
 
+  /* 胶片颗粒：为 luma 叠加可复现的细微噪声（胶片/复古风格用） */
+  function grain(d, w, h, amount, seed) {
+    if (amount <= 0) return d;
+    let s = seed || 12345;
+    const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const n = w * h;
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const g = (rand() - 0.5) * amount * 2;
+      d[p] = clamp(d[p] + g, 0, 255);
+      d[p + 1] = clamp(d[p + 1] + g, 0, 255);
+      d[p + 2] = clamp(d[p + 2] + g, 0, 255);
+    }
+    return d;
+  }
+
+  /* 复古褪色（retro）：压饱和 + 提亮暗部 + 暖褐调 */
+  function fadeRetro(d, w, h, amount) {
+    const n = w * h;
+    const tint = [206, 178, 138];
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const L = lumaOf(d[p], d[p + 1], d[p + 2]);
+      const f = 1 - amount;
+      const lift = (1 - amount) * 22; // 提亮暗部
+      const v = L * f + lift;
+      d[p] = clamp(v * 0.96 + tint[0] * amount * 0.5, 0, 255);
+      d[p + 1] = clamp(v * 0.94 + tint[1] * amount * 0.5, 0, 255);
+      d[p + 2] = clamp(v * 0.88 + tint[2] * amount * 0.5, 0, 255);
+    }
+    return d;
+  }
+
+  /* 清新高调（fresh）：提亮 + 降低对比 + 轻微冷调 */
+  function airyHighKey(d, w, h, amount) {
+    const L = getLuma(d, w, h);
+    const n = w * h;
+    for (let i = 0; i < n; i++) {
+      const v = L[i] / 255;
+      const lifted = 0.5 + (v - 0.5) * (1 - 0.18 * amount);
+      L[i] = clamp(lifted * 255 + 14 * amount, 0, 255);
+    }
+    applyLumaMap(d, w, h, L);
+    const cool = hsl2rgb(0.56, 0.35, 0.5);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const v = lumaOf(d[p], d[p + 1], d[p + 2]) / 255;
+      const wgt = 0.06 * amount * (0.4 + 0.6 * (1 - v));
+      d[p] = clamp(lerp(d[p], cool[0], wgt), 0, 255);
+      d[p + 1] = clamp(lerp(d[p + 1], cool[1], wgt), 0, 255);
+      d[p + 2] = clamp(lerp(d[p + 2], cool[2], wgt), 0, 255);
+    }
+    return d;
+  }
+
+  /* 电影感（cinema）：压暗边缘 + 青橙分离 + 更强对比 */
+  function cinemaGrade(d, w, h, amount) {
+    const L = getLuma(d, w, h);
+    const n = w * h;
+    for (let i = 0; i < n; i++) {
+      const v = L[i] / 255;
+      const c = 0.5 + (v - 0.5) * (1 + 0.22 * amount);
+      L[i] = clamp(c * 255, 0, 255);
+    }
+    applyLumaMap(d, w, h, L);
+    const teal = [64, 130, 140], orange = [232, 150, 80];
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const v = lumaOf(d[p], d[p + 1], d[p + 2]) / 255;
+      if (v > 0.55) {
+        const wgt = (v - 0.55) * 2 * 0.16 * amount;
+        d[p] = clamp(lerp(d[p], orange[0], wgt), 0, 255);
+        d[p + 1] = clamp(lerp(d[p + 1], orange[1], wgt), 0, 255);
+        d[p + 2] = clamp(lerp(d[p + 2], orange[2], wgt), 0, 255);
+      } else {
+        const wgt = (0.55 - v) * 2 * 0.16 * amount;
+        d[p] = clamp(lerp(d[p], teal[0], wgt), 0, 255);
+        d[p + 1] = clamp(lerp(d[p + 1], teal[1], wgt), 0, 255);
+        d[p + 2] = clamp(lerp(d[p + 2], teal[2], wgt), 0, 255);
+      }
+    }
+    return d;
+  }
+
   /* ---------------- 缩略 / 旋转检测 ---------------- */
 
   function downsample(d, w, h, maxSide) {
@@ -523,7 +603,8 @@ const Engine = (() => {
     analyze, downsample, detectRotation,
     autoWhiteBalance, toneMap, sCurve, saturation,
     localContrast, dodgeBurn, splitTone, vignette,
-    sharpen, denoise, restoreOld, portraitBokeh
+    sharpen, denoise, restoreOld, portraitBokeh,
+    grain, fadeRetro, airyHighKey, cinemaGrade
   };
 })();
 

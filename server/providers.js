@@ -35,15 +35,21 @@ async function enhanceMock() {
 
 /* ---------------- dashscope ---------------- */
 
+/* 百炼图像编辑：input.messages 格式（qwen-image-edit 系列统一格式）
+   优先异步（X-DashScope-Async: enable），账号不支持异步时自动回退同步。 */
 async function enhanceDashscope({ imageDataUrl, prompt, cfg }) {
   const base = cfg.dashscope.baseUrl;
-
-  // 1) 提交异步任务
-  const submitBody = {
+  const body = {
     model: cfg.dashscope.model,
-    input: { image: imageDataUrl, prompt },
+    input: {
+      messages: [
+        { role: "user", content: [{ image: imageDataUrl }, { text: prompt }] }
+      ]
+    },
     parameters: { n: 1 }
   };
+
+  // 1) 先尝试异步提交
   let res = await fetch(`${base}/api/v1/services/aigc/multimodal-generation/generation`, {
     method: "POST",
     headers: {
@@ -51,14 +57,26 @@ async function enhanceDashscope({ imageDataUrl, prompt, cfg }) {
       Authorization: `Bearer ${cfg.dashscope.apiKey}`,
       "X-DashScope-Async": "enable"
     },
-    body: JSON.stringify(submitBody)
+    body: JSON.stringify(body)
   });
-  if (!res.ok) {
+
+  // 账号不支持异步 → 回退同步
+  if (res.status === 403 || res.status === 429) {
+    let errText = "";
+    try { errText = JSON.stringify(await res.json()); } catch (e) { /* ignore */ }
+    if (/asynchronous|异步/i.test(errText) || /X-DashScope-Async/i.test(errText)) {
+      return syncEnhance(base, body, cfg);
+    }
     throw new Error(await apiError(res, "提交任务失败"));
   }
+  if (!res.ok) throw new Error(await apiError(res, "提交任务失败"));
+
   const submitted = await res.json();
   const taskId = submitted && submitted.output && submitted.output.task_id;
   if (!taskId) {
+    // 异步请求但直接返回了结果（某些账号行为）
+    const direct = extractImageUrl(submitted);
+    if (direct) return downloadResult(direct);
     throw new Error("百炼未返回任务 ID：" + JSON.stringify(submitted).slice(0, 300));
   }
 
@@ -74,13 +92,9 @@ async function enhanceDashscope({ imageDataUrl, prompt, cfg }) {
     const j = await r.json();
     const st = j.output && j.output.task_status;
     if (st === "SUCCEEDED") {
-      const url = j.output.results && j.output.results[0] && j.output.results[0].url;
+      const url = extractImageUrl(j);
       if (!url) throw new Error("百炼成功但缺少结果图片");
-      const img = await fetch(url);
-      if (!img.ok) throw new Error("下载结果图片失败");
-      const buf = Buffer.from(await img.arrayBuffer());
-      if (buf.length === 0) throw new Error("结果图片为空");
-      return buf;
+      return downloadResult(url);
     }
     if (st === "FAILED" || st === "CANCELED" || st === "UNKNOWN") {
       const msg = (j.output && (j.output.message || j.output.code)) || st;
@@ -88,6 +102,65 @@ async function enhanceDashscope({ imageDataUrl, prompt, cfg }) {
     }
     // PENDING / RUNNING → 继续轮询
   }
+}
+
+/* 同步调用（不带 X-DashScope-Async；响应直接包含结果） */
+async function syncEnhance(base, body, cfg) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), cfg.dashscope.taskTimeoutMs);
+  try {
+    const res = await fetch(`${base}/api/v1/services/aigc/multimodal-generation/generation`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.dashscope.apiKey}`
+      },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    if (!res.ok) {
+      if (res.status === 403) {
+        throw new Error("该 API Key 不支持异步调用，且同步调用也被拒绝。请检查百炼控制台的密钥类型（建议使用主账号 API-KEY）。");
+      }
+      throw new Error(await apiError(res, "同步调用失败"));
+    }
+    const j = await res.json();
+    const url = extractImageUrl(j);
+    if (!url) throw new Error("百炼同步调用未返回图片：" + JSON.stringify(j).slice(0, 300));
+    return downloadResult(url);
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("AI 生成超时，请稍后重试。");
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* 兼容异步(results[].url) 与同步(choices[].message.content[].image) 两种结构 */
+function extractImageUrl(j) {
+  const out = j && j.output;
+  if (!out) return null;
+  if (out.results && out.results[0] && out.results[0].url) return out.results[0].url;
+  const choices = out.choices || [];
+  for (const c of choices) {
+    const content = c.message && c.message.content;
+    if (Array.isArray(content)) {
+      for (const item of content) {
+        if (item && item.image) return item.image;
+      }
+    } else if (typeof content === "string" && /^https?:\/\//.test(content)) {
+      return content;
+    }
+  }
+  return null;
+}
+
+async function downloadResult(url) {
+  const img = await fetch(url);
+  if (!img.ok) throw new Error("下载结果图片失败（HTTP " + img.status + "）");
+  const buf = Buffer.from(await img.arrayBuffer());
+  if (buf.length === 0) throw new Error("结果图片为空");
+  return buf;
 }
 
 async function apiError(res, prefix) {

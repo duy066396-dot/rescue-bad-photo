@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拯救工作台 · 拯救废片</title>
+<meta name="description" content="上传废片，自动分类并按技能规则交付 program_natural / program_beauty / ai_natural / ai_beauty 四个版本。">
+<meta name="theme-color" content="#0d0e11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="拯救废片">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9863f'/%3E%3Ccircle cx='14' cy='14' r='7' fill='%23f0b76e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"></span>
+    <span>拯救废片</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html"><span class="t">首页</span></a>
+    <a href="rescue.html" class="active"><span class="t">拯救工作台</span></a>
+    <a href="docs.html"><span class="t">参考文档</span></a>
+  </div>
+  <div class="nav-spacer"></div>
+  <a class="nav-cta" href="rescue.html">上传照片 →</a>
+</nav>
+
+<header style="padding: 52px 0 8px">
+  <div class="wrap">
+    <p class="kicker">Rescue Console · 自动工作流</p>
+    <h1 style="font-size: 32px">拯救工作台</h1>
+    <p class="muted" style="margin-top:8px; max-width:760px">上传一张照片，无需任何指令 —— 技能会自动判断照片类型、选择修复配方与审美方向，执行完整流程，并默认交付四个标注版本：<code class="inline">program_natural</code>、<code class="inline">program_beauty</code>、<code class="inline">ai_natural</code>、<code class="inline">ai_beauty</code>。原图只作为内部参考，不作为交付物。</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap rescue-layout">
+
+    <!-- 左侧：上传与控制 -->
+    <div>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">📷</div>
+        <p class="dz-main">点击选择照片，或拖拽到此处</p>
+        <p>JPG / PNG / WebP · 建议 2MB 以上</p>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+
+      <div id="dzPreview"></div>
+
+      <div class="classify-chip" id="classifyChip" style="display:none">
+        <span>自动分类：</span>
+        <span class="chip-val" id="chipType">—</span>
+        <span id="chipConf"></span>
+        <span id="chipDir" style="margin-left:auto"></span>
+      </div>
+
+      <div class="ai-status" id="aiStatus"></div>
+
+      <div class="btn-run-wrap">
+        <button class="btn btn-primary btn-block" id="btnRun" disabled>开始拯救废片</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel">准备中…</div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="card-num">About</div>
+        <h3 style="margin:6px 0 8px">这是什么？</h3>
+        <p class="small muted" style="margin:0">1:1 复刻 <b>LumaRescue</b>（rescue-bad-photo）技能的网页实现：<b>程序化版本</b>（program_natural / program_beauty）在本机浏览器内完成（白平衡、影调、S 曲线、局部对比、光影塑形、分区调色、锐化、降噪、构图裁切）；<b>AI 版本</b>（ai_natural / ai_beauty）由服务端代理调用阿里云百炼生成式图像模型，密钥只存在服务器环境变量中，不出现在网站代码里。</p>
+        <p class="small muted" style="margin:6px 0 0">公开免费使用，但严格限流：每 IP 每小时 6 张、每天 15 张，全站每日上限，防刷防滥用。</p>
+      </div>
+    </div>
+
+    <!-- 右侧：结果 -->
+    <div id="resultsPane" style="display:none">
+      <h2 style="margin-top:0; font-size:22px">交付结果 <span class="muted small" id="resMeta"></span></h2>
+
+      <div class="results-grid" id="resultsGrid"></div>
+
+      <div class="note-panel" id="notePanel">
+        <h3>交付说明</h3>
+        <div id="noteBody"></div>
+      </div>
+    </div>
+
+    <div id="emptyPane" style="padding-top:40px">
+      <div class="card" style="text-align:center; padding:60px 30px">
+        <div style="font-size:44px; margin-bottom:14px">🖼️</div>
+        <p class="muted" style="margin:0 0 6px">上传照片后，这里会交付四个标注版本：</p>
+        <div style="margin-top:12px">
+          <span class="pill">program_natural</span>
+          <span class="pill">program_beauty</span>
+          <span class="pill">ai_natural</span>
+          <span class="pill">ai_beauty</span>
+        </div>
+        <p class="small muted" style="margin-top:18px">不输出原图、中间图、拼图或对比图 —— 只交付四个成片与所用 AI 提示词。</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><b>拯救废片 · Rescue Bad Photo</b><br><span class="mono">1:1 复刻自 github.com/justlovemaki/LumaRescue</span></div>
+    <div class="mono">program_natural · program_beauty · ai_natural · ai_beauty</div>
+  </div>
+</footer>
+
+<script src="js/common.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/classify.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/rescue.js"></script>
+</body>
+</html>

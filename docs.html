@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考文档 · 拯救废片</title>
+<meta name="theme-color" content="#0d0e11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="拯救废片">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9863f'/%3E%3Ccircle cx='14' cy='14' r='7' fill='%23f0b76e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"></span>
+    <span>拯救废片</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html"><span class="t">首页</span></a>
+    <a href="rescue.html"><span class="t">拯救工作台</span></a>
+    <a href="docs.html" class="active"><span class="t">参考文档</span></a>
+  </div>
+  <div class="nav-spacer"></div>
+  <a class="nav-cta" href="rescue.html">上传照片 →</a>
+</nav>
+
+<header style="padding: 60px 0 10px">
+  <div class="wrap">
+    <p class="kicker">References · 关键参考文件</p>
+    <h1 style="font-size: 34px">参考文档</h1>
+    <p class="muted" style="margin-top:10px">以下为仓库内全部参考文件的 <b>1:1 原文</b>：技能主说明、照片救援指南、摄影风格手册。</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="docs-tabs" id="docsTabs">
+      <button data-doc="skill" class="active">SKILL.md · 技能主说明</button>
+      <button data-doc="guide">photo-rescue-guide.md · 照片救援指南</button>
+      <button data-doc="playbook">photographic-style-playbook.md · 摄影风格手册</button>
+    </div>
+
+    <div class="doc-body" id="docBody"><p class="muted">正在加载…</p></div>
+
+    <div class="card" style="margin-top: 30px">
+      <div class="card-num">agents/openai.yaml</div>
+      <h3 style="margin-top:6px">Agent 配置（原文）</h3>
+      <pre class="code">interface:
+  display_name: "拯救废片"
+  short_description: "修复废片并做摄影级审美提升"
+  default_prompt: "Use $rescue-bad-photo on this uploaded photo."</pre>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><b>拯救废片 · Rescue Bad Photo</b><br><span class="mono">1:1 复刻自 github.com/justlovemaki/LumaRescue</span></div>
+    <div class="mono">program_natural · program_beauty · ai_natural · ai_beauty</div>
+  </div>
+</footer>
+
+<script src="js/docs-data.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var tabs = document.getElementById("docsTabs");
+  var body = document.getElementById("docBody");
+  var titles = {
+    skill: "SKILL.md",
+    guide: "photo-rescue-guide.md",
+    playbook: "photographic-style-playbook.md"
+  };
+
+  function show(key) {
+    var doc = window.DOCS_DATA.docs[key];
+    if (!doc) { body.innerHTML = "<p class='muted'>未找到文档</p>"; return; }
+    var html = "<h1>" + titles[key] + "</h1>";
+    html += renderMarkdown(doc.content);
+    body.innerHTML = html;
+    document.querySelectorAll("#docsTabs button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.doc === key);
+    });
+    document.title = titles[key] + " · 拯救废片";
+  }
+
+  tabs.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    show(btn.dataset.doc);
+    history.replaceState(null, "", "#" + btn.dataset.doc);
+  });
+
+  var initial = location.hash.replace("#", "");
+  show(initial === "guide" || initial === "playbook" ? initial : "skill");
+})();
+</script>
+</body>
+</html>

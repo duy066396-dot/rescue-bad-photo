@@ -1,0 +1,14 @@
+{
+  "name": "拯救废片 · Rescue Bad Photo",
+  "short_name": "拯救废片",
+  "description": "把废片修成可分享、可打印、可继续创作的照片。默认交付 program_natural / program_beauty / ai_natural / ai_beauty 四个版本。",
+  "start_url": "/rescue.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0e11",
+  "theme_color": "#0d0e11",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

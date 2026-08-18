@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拯救废片 · Rescue Bad Photo</title>
+<meta name="description" content="把废片修成可分享、可打印、可继续创作的照片增强技能。四版交付：program_natural / program_beauty / ai_natural / ai_beauty。">
+<meta name="theme-color" content="#0d0e11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="拯救废片">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9863f'/%3E%3Ccircle cx='14' cy='14' r='7' fill='%23f0b76e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"></span>
+    <span>拯救废片</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="active"><span class="t">首页</span></a>
+    <a href="rescue.html"><span class="t">拯救工作台</span></a>
+    <a href="docs.html"><span class="t">参考文档</span></a>
+  </div>
+  <div class="nav-spacer"></div>
+  <a class="nav-cta" href="rescue.html">上传照片 →</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-badge"><span class="dot"></span>Rescue Bad Photo · 摄影级照片增强</span>
+      <h1>把废片修成<br>可分享、可打印、可继续创作的照片</h1>
+      <p class="sub">在保留主体身份、事实内容和重要细节的前提下，自动判断照片类型，完成曝光、色彩、光影、构图、修复和审美提升。默认交付四张清晰标注的结果：<code class="inline">program_natural</code>、<code class="inline">program_beauty</code>、<code class="inline">ai_natural</code>、<code class="inline">ai_beauty</code>。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="rescue.html">开始拯救废片</a>
+        <a class="btn btn-ghost" href="index.html#compare">查看效果对比</a>
+        <a class="btn btn-ghost" href="docs.html">阅读完整技能文档</a>
+      </div>
+    </div>
+    <div class="hero-strip">
+      <figure><img src="assets/photos/1.jpg" alt="示例 1 原图" loading="lazy"><figcaption>原图 1</figcaption></figure>
+      <figure><img src="assets/photos/2.jpg" alt="示例 2 原图" loading="lazy"><figcaption>原图 2</figcaption></figure>
+      <figure><img src="assets/photos/3.jpg" alt="示例 3 原图" loading="lazy"><figcaption>原图 3</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<hr class="divider">
+
+<main>
+  <div class="wrap">
+
+    <!-- 适用场景 -->
+    <section class="block" id="scenarios">
+      <p class="kicker">Scenarios · 适用场景</p>
+      <h2>适用场景</h2>
+      <ul class="tight">
+        <li>拯救曝光差、偏色、发灰、噪点重、轻微模糊或构图失败的照片。</li>
+        <li>美化人像，同时保留身份、五官结构、皮肤质感、表情、服装和姿态。</li>
+        <li>增强风景、旅行、城市、山海、日落、天空等照片，让画面更震撼、更有氛围。</li>
+        <li>优化建筑、室内、展览、博物馆藏品、产品、食物、文档或艺术品照片。</li>
+        <li>修复老照片、褪色照片、黑白照片、扫描件、划痕、污渍或破损区域。</li>
+        <li>为社交分享、作品集、打印、归档或二次创作准备更完整的成片。</li>
+      </ul>
+    </section>
+
+    <!-- 核心原则 -->
+    <section class="block" id="principles">
+      <p class="kicker">Principles · 核心原则</p>
+      <h2>核心原则</h2>
+      <ol class="steps">
+        <li><b>保留硬锚点</b>：人物身份、解剖结构、表情、姿态、服装、重要物体、文字、Logo、艺术品内容、文物事实、建筑身份、地标和核心场景布局。</li>
+        <li><b>放开软锚点</b>：光线、氛围、色彩、天空、背景杂乱、裁切、构图、景深、局部对比、画面质感和最终成片风格。</li>
+        <li><b>先处理光影，再处理滤镜和颜色</b>。好照片应该有明确的明暗层级，而不是单纯变亮或变艳。</li>
+        <li><b>默认做大师级裁切和重构图评估</b>，不盲目保留原始手机构图。</li>
+        <li><b>美化版本必须明显更美</b>。如果只是更干净但几乎没变化，就需要继续强化光影、构图、色彩、主体分离和氛围。</li>
+      </ol>
+    </section>
+
+    <!-- 默认输出 -->
+    <section class="block" id="outputs">
+      <p class="kicker">Outputs · 默认输出</p>
+      <h2>默认输出</h2>
+      <p>除非用户明确要求其他数量，否则该技能默认交付四张清晰标注的结果：</p>
+      <table class="doc">
+        <tr><th>标签</th><th>含义</th></tr>
+        <tr><td><code>program_natural</code></td><td>程序化自然版。忠实、干净、克制，但必须明显优于原图。</td></tr>
+        <tr><td><code>program_beauty</code></td><td>程序化美化版。更强调光影、色彩、构图、主体分离和高级成片感。</td></tr>
+        <tr><td><code>ai_natural</code></td><td>AI 自然版。使用生成式修复、轻度补全、轻度重打光或背景优化，保持可信。</td></tr>
+        <tr><td><code>ai_beauty</code></td><td>AI 美化版。最具冲击力，允许更大胆地改善光线、氛围、天空、背景、构图和镜头感。</td></tr>
+      </table>
+      <p class="small muted">最终回复还应包含 <code class="inline">AI natural prompt used:</code> 和 <code class="inline">AI beauty prompt used:</code>，方便用户复用或调整生成提示词。</p>
+    </section>
+
+    <!-- 自动工作流 -->
+    <section class="block" id="workflow">
+      <p class="kicker">Autopilot · 自动工作流</p>
+      <h2>自动工作流</h2>
+      <p>当用户只上传照片并调用技能时，不需要追问偏好。技能会自动：</p>
+      <ol class="steps">
+        <li>判断照片类型：人像、风景、建筑、展览、产品、文档、老照片或混合场景。</li>
+        <li>选择对应的修复和美化策略。</li>
+        <li>确定审美方向，例如自然干净、暖调胶片、戏剧化电影感、商业质感、纪实端正或极简安静。</li>
+        <li>先做程序化自然修复，再做程序化审美增强。</li>
+        <li>为 AI 版本构建保留硬锚点、放开软锚点的提示词。</li>
+        <li>对所有版本进行构图、光影、色彩、细节和缩略图冲击力检查。</li>
+        <li>只交付四个成片，不默认输出原图、中间图、拼图或对比图。</li>
+      </ol>
+    </section>
+
+    <!-- 目录结构 -->
+    <section class="block" id="structure">
+      <p class="kicker">Structure · 目录结构</p>
+      <h2>目录结构</h2>
+      <pre class="code">rescue-bad-photo/
+  SKILL.md
+  README.md
+  photos/
+    1.jpg
+    1_ai_beauty.png
+    2.jpg
+    2_ai_beauty.png
+    3.jpg
+    3_ai_beauty.png
+  agents/
+    openai.yaml
+  references/
+    photo-rescue-guide.md
+    photographic-style-playbook.md</pre>
+    </section>
+
+    <!-- 效果对比 -->
+    <section class="block" id="compare">
+      <p class="kicker">Samples · 效果对比</p>
+      <h2>效果对比</h2>
+      <p class="muted">以下示例展示原图与使用技能后的 <code class="inline">ai_beauty</code> 美化效果对比。拖动中间滑块查看。左：原图；右：AI 美化版。</p>
+
+      <div class="compare-grid">
+        <div class="ba-pair">
+          <h3>示例 1<span>原图 → AI 美化版</span></h3>
+          <div class="ba-wrap" style="aspect-ratio: 4/5">
+            <img class="ba-img ba-before" src="assets/photos/1.jpg" alt="示例 1 原图" loading="lazy">
+            <img class="ba-img ba-after" src="assets/photos/1_ai_beauty.png" alt="示例 1 AI 美化版" loading="lazy">
+            <div class="ba-tag before">原图</div>
+            <div class="ba-tag after">ai_beauty</div>
+            <div class="ba-handle"></div>
+          </div>
+        </div>
+        <div class="ba-pair">
+          <h3>示例 2<span>原图 → AI 美化版</span></h3>
+          <div class="ba-wrap" style="aspect-ratio: 3/4">
+            <img class="ba-img ba-before" src="assets/photos/2.jpg" alt="示例 2 原图" loading="lazy">
+            <img class="ba-img ba-after" src="assets/photos/2_ai_beauty.png" alt="示例 2 AI 美化版" loading="lazy">
+            <div class="ba-tag before">原图</div>
+            <div class="ba-tag after">ai_beauty</div>
+            <div class="ba-handle"></div>
+          </div>
+        </div>
+        <div class="ba-pair">
+          <h3>示例 3<span>原图 → AI 美化版</span></h3>
+          <div class="ba-wrap" style="aspect-ratio: 16/9">
+            <img class="ba-img ba-before" src="assets/photos/3.jpg" alt="示例 3 原图" loading="lazy">
+            <img class="ba-img ba-after" src="assets/photos/3_ai_beauty.png" alt="示例 3 AI 美化版" loading="lazy">
+            <div class="ba-tag before">原图</div>
+            <div class="ba-tag after">ai_beauty</div>
+            <div class="ba-handle"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关键参考文件 -->
+    <section class="block" id="references">
+      <p class="kicker">References · 关键参考文件</p>
+      <h2>关键参考文件</h2>
+      <div class="feature-row">
+        <div class="card">
+          <div class="card-num">SKILL.md</div>
+          <h3>技能主说明</h3>
+          <p class="small muted">包含触发条件、核心规则、默认工作流和输出标准。</p>
+          <a href="docs.html#skill">阅读全文 →</a>
+        </div>
+        <div class="card">
+          <div class="card-num">photo-rescue-guide.md</div>
+          <h3>照片救援指南</h3>
+          <p class="small muted">照片诊断、修复配方、四版本输出流程、构图评估和质量检查。</p>
+          <a href="docs.html#guide">阅读全文 →</a>
+        </div>
+        <div class="card">
+          <div class="card-num">photographic-style-playbook.md</div>
+          <h3>摄影风格手册</h3>
+          <p class="small muted">摄影级审美语言、光影与构图原则、不同题材的风格方向和生成提示词写法。</p>
+          <a href="docs.html#playbook">阅读全文 →</a>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-num">agents/openai.yaml</div>
+        <h3>Agent 配置</h3>
+        <pre class="code">interface:
+  display_name: "拯救废片"
+  short_description: "修复废片并做摄影级审美提升"
+  default_prompt: "Use $rescue-bad-photo on this uploaded photo."</pre>
+      </div>
+    </section>
+
+    <!-- 使用方式 -->
+    <section class="block" id="usage">
+      <p class="kicker">Usage · 使用方式</p>
+      <h2>使用方式</h2>
+      <p>上传一张照片，并使用类似指令：</p>
+      <pre class="code">Use $rescue-bad-photo on this uploaded photo.</pre>
+      <p>也可以用中文表达：</p>
+      <pre class="code">帮我用 rescue-bad-photo 拯救这张废片。</pre>
+      <p>如果有明确目标，可以直接说明：</p>
+      <pre class="code">把这张风景照修得更震撼，但保留真实地貌和视角。
+
+修复这张老照片，尽量自然，可以适度上色。
+
+优化这张博物馆展品照片，保留材质和标签内容，背景可以虚化。</pre>
+      <p class="muted small">在网页上，直接前往 <a href="rescue.html">拯救工作台</a> 上传照片即可，无需任何指令 —— 技能会自动判断照片类型并执行完整流程。</p>
+    </section>
+
+    <!-- 注意事项 -->
+    <section class="block" id="notes">
+      <p class="kicker">Notes · 注意事项</p>
+      <h2>注意事项</h2>
+      <ul class="tight">
+        <li>不要把原图作为默认交付物；原图只作为内部参考。</li>
+        <li>不要为了"保真"而保留糟糕光线、弱构图、杂乱背景或手机随手拍的扁平质感。</li>
+        <li>不要改变人物身份、建筑事实、文物细节、可读文字、Logo、产品设计或艺术品内容。</li>
+        <li>对文档、艺术品、博物馆展品和证据类照片，应优先保持可信和准确。</li>
+        <li>对风景、旅行和非严格纪实照片，默认美化版本应更有氛围、更有尺度感、更像摄影成片。</li>
+      </ul>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><b>拯救废片 · Rescue Bad Photo</b><br><span class="mono">1:1 复刻自 github.com/justlovemaki/LumaRescue</span></div>
+    <div class="mono">program_natural · program_beauty · ai_natural · ai_beauty</div>
+  </div>
+</footer>
+
+<script src="js/common.js"></script>
+<script>document.addEventListener("DOMContentLoaded", initAllSliders);</script>
+</body>
+</html>

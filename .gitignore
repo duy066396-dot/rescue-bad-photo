@@ -9,3 +9,4 @@ test/shots/
 test/*.png
 test/.chrome-profile-real/
 test/real-ai-check.js
+tools/

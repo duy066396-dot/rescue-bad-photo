@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>拯救废片 · Rescue Bad Photo</title>
 <meta name="description" content="把废片修成可分享、可打印、可继续创作的照片增强技能。四版交付：program_natural / program_beauty / ai_natural / ai_beauty。">
 <meta name="theme-color" content="#0d0e11">
@@ -250,6 +250,7 @@
 </footer>
 
 <script src="js/common.js"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 <script>document.addEventListener("DOMContentLoaded", initAllSliders);</script>
 </body>
 </html>

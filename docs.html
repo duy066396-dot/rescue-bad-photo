@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>参考文档 · 拯救废片</title>
 <meta name="theme-color" content="#0d0e11">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -69,6 +69,7 @@
 <script src="js/docs-data.js"></script>
 <script src="js/markdown.js"></script>
 <script src="js/common.js"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 <script>
 (function () {
   var tabs = document.getElementById("docsTabs");

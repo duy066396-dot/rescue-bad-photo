@@ -663,3 +663,22 @@ html { -webkit-tap-highlight-color: transparent; }
   .hero h1 { font-size: 24px; }
   .site-nav { height: 48px; }
 }
+
+/* ---------- H5 移动端增强 ---------- */
+html { overscroll-behavior-y: none; }
+body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* 消除点击/双击缩放延迟 */
+a, button, .btn, .dropzone, .ba-handle, .docs-tabs button, [data-download], [data-copy] {
+  touch-action: manipulation;
+}
+
+/* 顶部安全区（刘海屏） */
+.site-nav {
+  padding-top: env(safe-area-inset-top, 0px);
+  height: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+}
+.site-nav > * { margin-top: env(safe-area-inset-top, 0px); }
+
+/* 触控反馈 */
+.btn:active, .docs-tabs button:active { filter: brightness(0.92); transform: scale(0.985); }

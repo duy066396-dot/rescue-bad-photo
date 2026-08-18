@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>拯救工作台 · 拯救废片</title>
 <meta name="description" content="上传废片，自动分类并按技能规则交付 program_natural / program_beauty / ai_natural / ai_beauty 四个版本。">
 <meta name="theme-color" content="#0d0e11">
@@ -116,6 +116,7 @@
 </footer>
 
 <script src="js/common.js"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 <script src="js/engine.js"></script>
 <script src="js/classify.js"></script>
 <script src="js/prompts.js"></script>

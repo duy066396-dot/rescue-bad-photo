@@ -1,66 +1,75 @@
 # 拯救废片 · Rescue Bad Photo — 网站版
 
-把 [github.com/justlovemaki/LumaRescue](https://github.com/justlovemaki/LumaRescue)（`rescue-bad-photo` 照片增强技能）**1:1 复刻**为一个可直接使用的静态网站：原仓库的全部文档、示例照片、四版本输出规则、AI 提示词模板，全部按原文呈现；并在浏览器里实现了技能的程序化修复流水线。
+把 [github.com/justlovemaki/LumaRescue](https://github.com/justlovemaki/LumaRescue)（`rescue-bad-photo` 照片增强技能）**1:1 复刻**为一个可直接使用、可上线的网站：原仓库的全部文档、示例照片、四版本输出规则、AI 提示词模板全部按原文呈现；程序化修复在浏览器本地完成，AI 版本由**你自己的服务端代理**调用阿里云百炼生成式图像模型，**密钥只存在服务器环境变量中，绝不暴露给前端**。
 
 ## 页面
 
 | 页面 | 说明 |
 | --- | --- |
-| `index.html` | 首页 = `README.md` 原文 1:1（适用场景 / 核心原则 / 默认输出 / 自动工作流 / 目录结构 / 效果对比 / 关键参考文件 / 使用方式 / 注意事项），含三个可拖拽的前后对比滑块（原图 vs `ai_beauty`，素材取自 `photos/`）。 |
-| `rescue.html` | 拯救工作台：上传照片 → 自动分类 → 自动执行完整流程 → 默认交付四个标注版本，并输出交付说明与所用 AI 提示词。 |
-| `docs.html` | 参考文档 = 仓库内全部 Markdown 原文 1:1（`SKILL.md`、`photo-rescue-guide.md`、`photographic-style-playbook.md`）+ `agents/openai.yaml`。 |
+| `index.html` | 首页 = `README.md` 原文 1:1，含三个可拖拽前后对比滑块（原图 vs `ai_beauty`）。 |
+| `rescue.html` | 拯救工作台：上传 → 自动分类 → 四版本交付（`program_natural` / `program_beauty` 浏览器本地；`ai_natural` / `ai_beauty` 服务端 AI）+ 交付说明与所用提示词。 |
+| `docs.html` | 参考文档 = 仓库 Markdown 原文 1:1 + `agents/openai.yaml`。 |
 
-## 与仓库的 1:1 对应关系
+移动端完美适配：响应式布局、触控目标 ≥44px、工作台主按钮吸底、PWA（可添加到主屏幕）、无横向溢出（已用 iPhone 视口 E2E 验证）。
 
-- `assets/photos/` ← 仓库 `photos/`（六张示例原图与 ai_beauty 成片，逐字节复制）。
-- `docs/` ← 仓库 `SKILL.md` / `README.md` / `references/*.md` / `agents/openai.yaml`（原文复制，未改动）。
-- `js/docs-data.js` ← 由上述 Markdown 生成的嵌入数据（离线可打开，不依赖 fetch）。
-- 首页的「默认输出」「核心原则」「注意事项」等小节逐条对应 README 原文；`agents/openai.yaml` 的 `display_name: "拯救废片"` 即网站名称。
-- 工作台严格遵守 `SKILL.md` 的输出标准：只交付四个标注版本（`program_natural` / `program_beauty` / `ai_natural` / `ai_beauty`），不输出原图、中间图、对比图；交付说明必含 `AI natural prompt used:` 与 `AI beauty prompt used:`。
+## 架构
 
-## 拯救工作台做了什么（对应技能规则）
-
-1. **Autopilot Default**：上传即自动判断照片类型（人像 / 风景 / 建筑 / 博物馆展览 / 产品食物 / 文档 / 老照片 / 混合），不追问偏好。
-2. **Light And Shadow First**：程序化流水线先做影调（自动白平衡 → 黑/白点拉伸 → S 曲线 → 饱和度 → 局部对比），再做光影塑形（dodge/burn）与分区调色（高光暖 / 阴影冷），最后锐化、降噪、暗角。
-3. **Master Composition Rule**：显著性引导的构图评估，比较多种画幅（原始精修 / 4:5 人像 / 16:9 全景 / 主体紧裁），默认交付最强构图并说明裁切理由；文档/展品类自动保守。
-4. **AI 提示词**：按 `photo-rescue-guide.md` 的 Prompt template 与 AI beauty prompt baseline 逐字生成，含检测类型、审美方向、硬锚点、软锚点、构图目标与负面约束。
-5. **Output Standard**：未配置 AI 服务时，按技能规定交付两个程序化版本 + 两组 AI 提示词；在「⚙ AI 图像服务设置」填入 OpenAI 兼容接口后即可生成 `ai_natural` / `ai_beauty`（图片仅发送到你配置的服务）。
-
-## 运行
-
-无需构建，任意静态服务器即可：
-
-```bash
-python3 -m http.server 8123
-# 打开 http://127.0.0.1:8123
+```text
+浏览器（前端）                      你的服务器（Node / Express）
+─────────────────────              ────────────────────────────
+上传照片 → 自动分类（本地）            ┌ 托管静态页面（同源）
+程序化四版本（Canvas 本地算）          ├ GET  /api/status   ← 状态/剩余额度
+图片压缩到 1536px → POST /api/enhance ├ POST /api/enhance  ← 限流→校验→调百炼
+                                       └ 环境变量 DASHSCOPE_API_KEY（前端不可见）
 ```
 
-程序化处理全部在本机浏览器完成（Canvas 像素运算，处理分辨率上限 2400px 长边）。
+- **程序化**：白平衡、影调、S 曲线、局部对比、光影塑形（dodge/burn）、分区调色、锐化、降噪、大师级构图裁切 —— 全部在浏览器 Canvas 完成，不占服务器资源。
+- **AI**：服务端按仓库模板重建提示词（类型/方向白名单，客户端无法篡改），调用百炼 `qwen-image-edit` 系列（异步任务），结果流式返回前端。
+- **安全**：密钥在服务端 env；`/api/status` 不返回任何密钥字段；上传校验魔数 + 大小 + 尺寸；服务端不落盘、不记录图片内容。
+
+## 限流（公开免费，严格防刷）
+
+| 项 | 默认 | 环境变量 |
+| --- | --- | --- |
+| 每 IP 每小时 | 6 张 | `AI_RATE_PER_HOUR` |
+| 每 IP 每天 | 15 张 | `AI_RATE_PER_DAY` |
+| 全站每日上限 | 300 张 | `AI_DAILY_CAP` |
+| 并发上限 | 2 | `AI_CONCURRENCY` |
+| 上传大小 / 长边 | 8MB / 1536px | `AI_MAX_IMAGE_BYTES` / `AI_MAX_LONG_EDGE` |
+
+## 本地运行
+
+```bash
+npm install
+# 启用 AI：先创建 .env（参考 .env.example），填入 DASHSCOPE_API_KEY
+# 无密钥预览完整流程：MOCK_AI=1 npm start（AI 版返回占位图）
+npm start
+# 打开 http://127.0.0.1:8080
+```
+
+## 上线部署
+
+见 [`DEPLOY.md`](DEPLOY.md)：开通阿里云百炼 → 推送到 GitHub → Render/Railway 一键部署 → 填 `DASHSCOPE_API_KEY` 环境变量。国内用户可选腾讯云 EdgeOne Pages / 阿里云函数计算。
 
 ## 测试
 
 ```bash
-node test/unit.test.js   # 引擎纯函数 / 分类器 / 构图 / 提示词 / markdown（42 项）
-node test/e2e.test.js    # CDP 驱动无头 Chromium 全流程（16 项，含像素级差异验证）
+npm test            # 单元测试：引擎/分类/构图/提示词/markdown（42）+ 服务端限流/校验/提示词（21）
+npm run test:e2e    # CDP 无头浏览器：桌面 + 手机视口全流程（19，含 AI mock 与移动端溢出检查）
 ```
 
 ## 目录结构
 
 ```text
-.
-├── index.html            # 首页（README 1:1）
-├── rescue.html           # 拯救工作台
-├── docs.html             # 参考文档（原文 1:1）
-├── css/style.css         # 摄影实验室暗色主题
-├── js/
-│   ├── engine.js         # 图像处理引擎（纯像素运算，可 Node 单测）
-│   ├── classify.js       # 自动分类 + 大师级构图裁切
-│   ├── prompts.js        # AI 提示词构建器（仓库模板逐字实现）
-│   ├── rescue.js         # 工作台编排（流水线 / AI 调用 / 交付说明）
-│   ├── markdown.js       # 迷你 Markdown 渲染器
-│   ├── docs-data.js      # 文档数据（由 docs/*.md 生成）
-│   └── common.js         # 滑块 / toast / 复制
-├── assets/photos/        # 仓库示例照片（原图 + ai_beauty）
-├── docs/                 # 仓库文档原文
-└── test/                 # 单元测试 + E2E 测试
+├── index.html / rescue.html / docs.html
+├── css/style.css              # 摄影实验室暗色主题 + 移动端适配
+├── js/                        # engine(像素引擎) / classify(分类+构图) / prompts(提示词) / rescue(工作台)
+├── server/                    # index(服务) / providers(百炼适配) / rate-limit(限流) / validate(校验) / config
+├── assets/photos/             # 仓库示例照片（原图 + ai_beauty）
+├── assets/icons/              # PWA 图标（scripts/gen-icons.js 生成）
+├── docs/                      # 仓库文档原文
+├── manifest.webmanifest       # PWA
+├── render.yaml / Dockerfile   # 部署
+├── .env.example               # 环境变量模板（密钥只在这里/部署面板）
+└── test/                      # 单元测试 + E2E
 ```

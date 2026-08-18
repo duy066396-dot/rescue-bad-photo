@@ -8,7 +8,7 @@ const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const CHROME = process.env.CHROME || path.join(process.env.HOME, "Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell");
+const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 8125;
 const SITE = `http://127.0.0.1:${PORT}`;
 const SAMPLE = path.join(__dirname, "../assets/photos/2.jpg");
@@ -88,6 +88,8 @@ async function setMobile(cdp) {
 
 (async () => {
   console.log("启动测试服务 (MOCK_AI=1, port " + PORT + ")…");
+  try { require("child_process").execSync("lsof -ti:" + PORT + " | xargs kill -9 2>/dev/null"); } catch (e) {}
+  await new Promise((r) => setTimeout(r, 500));
   const server = spawn(process.execPath, ["server/index.js"], {
     env: { ...process.env, PORT: String(PORT), MOCK_AI: "1" },
     stdio: "ignore"
@@ -215,6 +217,14 @@ async function setMobile(cdp) {
       const n = note.result.value;
       ok(n.hasPromptN && n.hasPromptB && n.hasCrop, "交付说明含构图/两组提示词");
 
+      // 海报按钮可见，点击生成不报错
+      const posterVis = await cdp.send("Runtime.evaluate", { expression: `getComputedStyle(document.getElementById("posterBar")).display`, returnByValue: true });
+      ok(posterVis.result.value === "flex", "分享海报按钮可见");
+      await cdp.send("Runtime.evaluate", { expression: `document.getElementById("btnPoster").click()` });
+      await new Promise((r) => setTimeout(r, 1500));
+      const posterErr = await cdp.send("Runtime.evaluate", { expression: `document.getElementById("toast") ? document.getElementById("toast").textContent : ""`, returnByValue: true });
+      ok(!/失败/.test(posterErr.result.value || ""), "海报生成无错误");
+
       const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(path.join(shotsDir, "desktop-rescue.png"), Buffer.from(shot.data, "base64"));
       allErrors.push(...collectErrors(cdp, "rescue-desktop"));
@@ -279,8 +289,8 @@ async function setMobile(cdp) {
     if (allErrors.length === 0) ok(true, "全部页面无 JS 错误");
     else { ok(false, "存在 JS 错误:"); allErrors.slice(0, 10).forEach((e) => console.log("    " + e)); }
   } finally {
-    chrome.kill();
-    server.kill();
+    chrome.kill("SIGKILL");
+    server.kill("SIGKILL");
   }
 
   console.log("\n----------------------------------------");

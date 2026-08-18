@@ -1,5 +1,5 @@
 /* Service Worker — H5 离线可用 + 静态资源缓存（API 永不缓存） */
-const CACHE = "rescue-bad-photo-v1";
+const CACHE = "rescue-bad-photo-v2";
 const STATIC = [
   "/",
   "/index.html",
@@ -12,6 +12,7 @@ const STATIC = [
   "/js/classify.js",
   "/js/prompts.js",
   "/js/rescue.js",
+  "/js/vendor/qrcode.js",
   "/js/markdown.js",
   "/js/docs-data.js",
   "/assets/icons/icon-180.png",
@@ -22,7 +23,9 @@ const STATIC = [
   "/assets/photos/2.jpg",
   "/assets/photos/2_ai_beauty.png",
   "/assets/photos/3.jpg",
-  "/assets/photos/3_ai_beauty.png"
+  "/assets/photos/3_ai_beauty.png",
+  "/qr.html",
+  "/assets/qr-tunnel.png"
 ];
 
 self.addEventListener("install", (e) => {
